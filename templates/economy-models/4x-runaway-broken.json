@@ -1,0 +1,29 @@
+{
+  "$comment": "4X 最常見的結構失敗：正回饋沒有配平。刻意把 hasNegativeFeedback 設成 false 並給一個實測的 runaway 轉換率，示範三個問題會同時出現。4X 的結構天生是正回饋（擴張 → 更多產出 → 更多擴張），沒有負回饋時決勝點會落在局長的前 30%，剩下的時間是走完流程。注意 edgePerWin = 0.10 必須用你自己的對局數據量測，不是通用值——它是「每次成功交戰轉換成多少收入優勢」，是你的遊戲的特性。",
+  "$command": "node src/cli.ts economy templates/economy-models/4x-runaway-broken.json",
+  "$expectedFindings": [
+    "NO_NEGATIVE_FEEDBACK（error）",
+    "RUNAWAY_COMPOUNDING（warning：8 次勝利後領先方收入 2.14 倍）",
+    "DECISIVE_POINT_TOO_EARLY（error：決勝點落在 25%）"
+  ],
+  "$expectedCodes": [
+    "E:DECISIVE_POINT_TOO_EARLY",
+    "E:NO_NEGATIVE_FEEDBACK",
+    "W:RUNAWAY_COMPOUNDING"
+  ],
+  "$doNotFixWithRubberBanding": "不要用「後期給落後方免費資源」硬拉。策略玩家有時間觀察數字，會發現『輸的時候比較好過』並出現故意示弱的退化策略；而且它懲罰打得好的玩家，與策略遊戲『決策有回報』的核心承諾矛盾。負回饋要作用在絕對量上（你變大所以變慢），不是相對量上（你領先所以被扣）。",
+  "$twoRealFixes": {
+    "壓平優勢的複利": "維持成本隨帝國規模上升、遠距離殖民地效率遞減、不滿／腐敗、AI 對領先者結盟。",
+    "縮短局長": "常被忽略但通常更有效。若優勢的複利是類型的核心樂趣（4X 的帝國成長就是），壓平它會削弱樂趣，縮短局長不會。"
+  },
+  "subtype": "4x",
+  "hasNegativeFeedback": false,
+  "runaway": {
+    "edgePerWin": 0.1,
+    "wins": 8
+  },
+  "decisive": {
+    "tDecisive": 900,
+    "tTotal": 3600
+  }
+}

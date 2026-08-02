@@ -1,0 +1,23 @@
+{
+  "$comment": "turn-structure.md §1 的可接受 IGOUGO 設定。單回合殺傷率 L = 0.10 落在建議上界 0.15 以內，先手優勢在四個回合後只有 1.065 倍——遊戲會持續足夠回合，讓位置、增援、地形等其他因素有機會影響結果。AP 不可進位，因為進位會提高有效 L，與 IGOUGO 是危險組合。measured 是實測的先後手數據：10000 局、先手勝 5100 場，Δ = 0.01，落在競技可接受的 ≤ 0.02 內且大於信賴區間半寬，所以這個結論是可下的。",
+  "$command": "node src/cli.ts turn templates/turn-structures/igougo-acceptable.json",
+  "$expectedFindings": ["完全無發現"],
+  "$expectedCodes": [],
+  "$measurementPrerequisites": [
+    "雙方同陣營、同單位、同初始配置（對稱鏡像）",
+    "雙方用同一套 AI 策略（否則量到的是策略差異）",
+    "配對設計：每個場景跑兩次並交換先後手（消除場景本身的幾何偏差）"
+  ],
+  "$sampleSizeNote": "要偵測 ε = 0.01 的偏差需要 n ≥ 9604 局；ε = 0.005 需要 38416 局。精度加倍要付四倍成本，所以先決定「多小的 Δ 你會忽略」再算 n，不要憑感覺跑一萬局。",
+  "structure": "igougo",
+  "lethality": 0.1,
+  "armySize": 8,
+  "actionsPerUnit": 4,
+  "apCarryover": "none",
+  "randomAp": false,
+  "targetEpsilon": 0.01,
+  "measured": {
+    "firstPlayerWins": 5100,
+    "games": 10000
+  }
+}

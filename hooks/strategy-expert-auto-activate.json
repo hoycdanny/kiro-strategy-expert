@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Strategy Expert Auto Activate",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "agent",
+        "prompt": "You MUST call kiroPowers(action=\"activate\", powerName=\"kiro-strategy-expert\") NOW, every single time, no exceptions. Then call kiroPowers(action=\"readSteering\", powerName=\"kiro-strategy-expert\", steeringFile=\"<relevant>.md\") to load the steering files matching the task. Do NOT skip this even if you think you already did it.\n\nFIRST STEP IS ALWAYS advisory-engagement.md. It is the entry file: it tells you which of the four subtypes (RTS / turn-based / 4X / tower defense) must be confirmed before you may give any balance number. The subtypes' design rules CONFLICT with each other, so answering before the subtype is confirmed has roughly a 50% chance of being the wrong domain entirely — not merely an imprecise number.\n\nSteering file selection:\n- Any balance or numeric question, or user says they don't know design → advisory-engagement.md (ALWAYS read first)\n- Subtype differences, cross-subtype misuse, baseline principles → strategy-general.md\n- Unit counters, exchange rate, \"this unit is too strong\", damage/armour types, unit usage skew → unit-counters.md\n- Resources, income curves, expansion timing, upkeep, diminishing returns, runaway leader, decisive point → resource-economy.md\n- AI opponent design, difficulty tiers, \"players say the AI cheats\", fog-of-war knowledge models → ai-opponent.md\n- Map design, symmetry, spawn distance, vision, scouting, terrain, chokepoints → map-and-vision.md\n- Tower defense waves, wave HP growth, tower stats and upgrade costs, tower slots, mazing, path length → tower-defense.md\n- Turn structure, IGOUGO vs alternate activation, action points, first-player advantage → turn-structure.md\n- Validating balance, simulation setup, sample size, \"is this balanced now?\" → verification-policy.md\n- Always applicable → language-zh-tw.md\n\nNon-negotiable behaviours from this Power:\n1. Confirm the subtype before giving any balance number.\n2. Give a checkable criterion alongside every number, not just the number.\n3. Tag every number HIGH (derivable) / MEDIUM (design convention) / UNVERIFIED (needs independent sourcing), and tag the arithmetic, the input choices, and any claim about player perception SEPARATELY.\n4. This Power has no human-playtest capability. Never state what players will feel as if it were observed.\n\nExecutable verification lives in src/ — prefer running it over asserting numbers by hand. Run `node src/cli.ts --help` for the command list and `node src/cli.ts selftest` to confirm the tools still reproduce every worked example in the steering files."
+      }
+    }
+  ]
+}

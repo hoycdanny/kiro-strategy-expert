@@ -1,0 +1,37 @@
+{
+  "$comment": "ai-opponent.md §3.3 的判準：若你的遊戲以資訊戰為核心（有迷霧、有奇襲、有假動作），真 belief state 不是可選項。這個範本把 deceptionIsCore 設成 true，然後給三級都用延遲全知——工具會對每一級都報 error。原因是全知與延遲全知會讓整個資訊層機制對 AI 無效：玩家的欺敵操作沒有作用對象，你花在迷霧與偵查上的設計工作對單機模式等於零。延遲全知在其他情況下是性價比最好的一檔（它對「持續性事實」近似得不錯），但對「瞬時事件」仍然不公平——AI 永遠知道你的部隊位置，只是晚 τ 秒。若你的遊戲核心是側翼包夾與奇襲，這件事會被感受到。",
+  "$command": "node src/cli.ts ai-ladder templates/ai-difficulty/deception-core-requires-belief-state.json",
+  "$expectedFindings": ["DECEPTION_NEEDS_BELIEF_STATE（error × 3，每一級各一）"],
+  "$expectedCodes": ["E:DECEPTION_NEEDS_BELIEF_STATE"],
+  "$whatBeliefStateBuys": [
+    "AI 會被騙 → 玩家的假動作有回報",
+    "AI 會偵查 → 玩家看到 AI 的斥候，資訊戰變成雙向的"
+  ],
+  "$ifYouCannotAffordIt": "那就不要把資訊戰當核心賣點。設計承諾與實作能力不一致時，該改的是承諾——把迷霧與偵查降級為次要機制，比留著一個對 AI 無效的核心系統好。",
+  "engagementSize": 20,
+  "bonusDisclosed": true,
+  "deceptionIsCore": true,
+  "levels": [
+    {
+      "name": "easy",
+      "referenceWinRate": 0.8,
+      "resourceBonus": 1,
+      "knowledgeModel": "delayed-omniscient",
+      "knowledgeDelay": 45
+    },
+    {
+      "name": "normal",
+      "referenceWinRate": 0.52,
+      "resourceBonus": 1.05,
+      "knowledgeModel": "delayed-omniscient",
+      "knowledgeDelay": 30
+    },
+    {
+      "name": "hard",
+      "referenceWinRate": 0.28,
+      "resourceBonus": 1.15,
+      "knowledgeModel": "delayed-omniscient",
+      "knowledgeDelay": 15
+    }
+  ]
+}

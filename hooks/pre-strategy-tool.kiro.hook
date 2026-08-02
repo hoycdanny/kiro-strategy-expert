@@ -1,0 +1,12 @@
+{
+  "name": "Strategy Expert Auto Activate",
+  "version": "1.0.0",
+  "description": "每次對話都強制 activate Power 並載入相關 steering file。先讀 advisory-engagement.md 確認子類型，否則平衡建議有一半機率答錯領域。",
+  "when": {
+    "type": "promptSubmit"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "You MUST call kiroPowers(action=\"activate\", powerName=\"kiro-strategy-expert\") NOW, every single time, no exceptions. Then call kiroPowers(action=\"readSteering\", powerName=\"kiro-strategy-expert\", steeringFile=\"<relevant>.md\") to load the steering file matching the user's task. Do NOT skip this step even if you think you already did it.\n\nFIRST STEP IS ALWAYS advisory-engagement.md — it is the entry file, and it tells you which of the four subtypes (RTS / turn-based / 4X / tower defense) must be confirmed before you may give any balance number. The four subtypes' design rules conflict, so answering before the subtype is confirmed risks being wrong about the entire domain, not just the number.\n\nSteering file selection:\n- Any balance or numeric question → advisory-engagement.md (ALWAYS first)\n- Subtype differences, cross-subtype misuse → strategy-general.md\n- Unit counters, exchange rate, \"this unit is too strong\" → unit-counters.md\n- Resources, expansion, diminishing returns, runaway leader → resource-economy.md\n- AI opponent, difficulty tiers, \"the AI cheats\" → ai-opponent.md\n- Map, symmetry, spawn distance, vision, chokepoints → map-and-vision.md\n- Tower defense waves, tower costs, mazing, path length → tower-defense.md\n- Turn structure, action points, first-player advantage → turn-structure.md\n- Balance validation, simulation, sample size → verification-policy.md\n- Always applicable → language-zh-tw.md\n\nNon-negotiable: confirm the subtype first; give a checkable criterion with every number; tag confidence as HIGH / MEDIUM / UNVERIFIED and tag arithmetic, input choices, and player-perception claims separately; never state what players will feel as if observed (this Power has no playtest capability).\n\nExecutable verification lives in src/. Run `node src/cli.ts --help` for commands and `node src/cli.ts selftest` to confirm the tools still reproduce the steering files' worked examples."
+  }
+}

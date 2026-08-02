@@ -1,0 +1,22 @@
+{
+  "$comment": "resource-economy.md §4.4 的 4X 遞減報酬模型。d = 0.9 時 10 座城市的總產出是第一座的 6.51 倍（不是 10 倍），第 10 座只值第 1 座的 38.7%，回收期從 50 秒拉長到 129 秒。這給設計者一個直接的控制點：用 d 決定玩家的目標帝國規模。想讓帝國停在 8–10 座城市，就從 T_k = T₁ × (1/d)^(k-1) 反解 d——剩餘 300 秒、T₁ = 50 時 d = 0.9 會讓玩家擴張到第 18 座，若要停在 10 座就得把 d 降到約 0.82。跑這個範本會印出逐座的邊際產出、累積產出與回收期明細。",
+  "$command": "node src/cli.ts economy templates/economy-models/4x-diminishing-returns.json",
+  "$expectedFindings": [
+    "DIMINISHING_RETURNS（info：含 10 座總產出、第 10 座邊際、最大擴張數）",
+    "DECISIVE_POINT_LATE_GAME_LONG（warning：決勝點落在 60%，後段偏長）"
+  ],
+  "$expectedCodes": ["I:DIMINISHING_RETURNS", "W:DECISIVE_POINT_LATE_GAME_LONG"],
+  "$howToReverseSolveD": "要讓最大擴張數為 K：d = (remainingTime / firstPayback) ^ (1/(K−1)) 的倒數。例如 K=10、remainingTime/T₁=6 → d = 6^(-1/9) = 0.818。",
+  "subtype": "4x",
+  "hasNegativeFeedback": true,
+  "diminishing": {
+    "base": 10,
+    "d": 0.9,
+    "cityCost": 500,
+    "remainingTime": 300
+  },
+  "decisive": {
+    "tDecisive": 2160,
+    "tTotal": 3600
+  }
+}

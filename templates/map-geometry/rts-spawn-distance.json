@@ -1,0 +1,38 @@
+{
+  "$comment": "map-and-vision.md §4 的核心檢查：出生距離是平衡參數，不是美術決定。t_rush = 0 + 45 + 120/4 = 75 秒，與擴張回收期 50 秒對比後判定「擴張安全，所有玩家都會先擴張」。把 distance 改成 60 → t_rush 60 秒、餘裕只剩 10 秒 → 擴張變成有風險的決定；改成 40 → t_rush 55 秒 → 擴張幾乎必然被打斷。同一組經濟數值，只改地圖距離，開局的正解就從「必擴張」變成「不能擴張」。所以地圖池的距離分佈就是策略多樣性的來源，全部同距離的地圖池會讓開局收斂成一套。",
+  "$command": "node src/cli.ts map templates/map-geometry/rts-spawn-distance.json",
+  "$pairWith": "node src/cli.ts economy templates/economy-models/rts-expansion-tradeoff.json — 那裡的 threatTime 就是這裡算出的 t_rush",
+  "$expectedFindings": [
+    "RUSH_VS_EXPANSION（warning：擴張近乎免費）",
+    "CHOKEPOINT_ADVANTAGE（info：守方優勢 2.0，兩條攻擊路徑所以可接受）"
+  ],
+  "$expectedCodes": ["I:CHOKEPOINT_ADVANTAGE", "W:RUSH_VS_EXPANSION"],
+  "$tryTheseVariants": {
+    "distance 120": "t_rush 75 → 擴張安全（餘裕 25 秒）",
+    "distance 60": "t_rush 60 → 擴張有風險（餘裕 10 秒）",
+    "distance 40": "t_rush 55 → 擴張幾乎必然被打斷（餘裕 5 秒）"
+  },
+  "$warningBeforeChangingDistance": "距離是全域參數。改它要重算所有單位的 TTC（unit-counters.md §6），因為 t_travel 會跟著變，某些相剋可能從成立變成不成立。",
+  "subtype": "rts",
+  "visionModel": "active-fog",
+  "symmetry": "point",
+  "expansionPayback": 50,
+  "rush": {
+    "tech": 0,
+    "build": 45,
+    "distance": 120,
+    "speed": 4
+  },
+  "chokepoint": {
+    "width": 4,
+    "rangedOverflow": 4
+  },
+  "attackPaths": 2,
+  "scout": {
+    "cost": 50,
+    "eInformed": 1.5,
+    "eUninformed": 1,
+    "batchValue": 300,
+    "armyValue": 600
+  }
+}

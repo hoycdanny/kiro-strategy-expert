@@ -1,0 +1,34 @@
+{
+  "$comment": "advisory-engagement.md §2 建議新手的起手值：3 級難度，行為品質與資源加成混合，加成不超過 1.15×。勝率階梯單調遞減且每一級都落在 ai-opponent.md §4.4 的建議區間內。加成公開（bonusDisclosed），這是零成本的公平性改善——明確標示「困難難度：AI 資源 +15%」的接受度遠高於隱藏的不對稱，因為它變成公開的規則而不是欺騙。知識模型用 belief-state：成本最高，但它讓 AI 會被騙（玩家的假動作有回報）也會偵查（資訊戰變成雙向的）。",
+  "$command": "node src/cli.ts ai-ladder templates/ai-difficulty/three-tier-fair.json",
+  "$expectedFindings": ["完全無發現"],
+  "$expectedCodes": [],
+  "$whyThreeTiers": "3 級無法涵蓋硬核玩家，但先做對 3 級比做壞 5 級好。難度分級必須可量測，級數越多要凍結的參考策略對局就越多。",
+  "$referenceStrategyMustBeFrozen": "勝率是用一個固定的參考策略（不變的 build order 與交戰邏輯，代表一個中等玩家）對每一級 AI 跑出來的。參考策略必須在整個驗證週期內凍結，否則跨版本的難度數據不可比。改了參考策略又跟舊數據比較是最常見的驗證錯誤之一。",
+  "engagementSize": 20,
+  "bonusDisclosed": true,
+  "deceptionIsCore": false,
+  "levels": [
+    {
+      "name": "easy",
+      "$behaviour": "作戰層與戰術層品質降低：組成不最佳、投入時機晚、偶爾判斷錯進攻時機。刻意不降微操層——低難度要像弱的玩家，不要像故障的程式。",
+      "referenceWinRate": 0.82,
+      "resourceBonus": 1,
+      "knowledgeModel": "belief-state"
+    },
+    {
+      "name": "normal",
+      "$behaviour": "作戰層會回應玩家的兵種組成。這一層的差異玩家能感受且覺得公平——「它看到我出騎兵就換長槍」讀起來是 AI 很聰明。",
+      "referenceWinRate": 0.55,
+      "resourceBonus": 1.05,
+      "knowledgeModel": "belief-state"
+    },
+    {
+      "name": "hard",
+      "$behaviour": "作戰層與戰術層都接近最佳，加成 1.15× 在 20 隻的交戰中只多約 3 隻，落在「我操作失誤」的解釋範圍內。",
+      "referenceWinRate": 0.3,
+      "resourceBonus": 1.15,
+      "knowledgeModel": "belief-state"
+    }
+  ]
+}

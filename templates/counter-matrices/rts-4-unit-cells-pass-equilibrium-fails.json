@@ -1,0 +1,53 @@
+{
+  "$comment": "這組值示範 unit-counters.md §4 最重要的一句話：§3 的單格判準是必要但不充分。它是把 rts-4-unit-documented-flaws.json 的兩個失衡修好之後的結果——弓兵 HP 由 70 提到 110 並給它對步兵 ×2 的加成（讓它從死單位變成步兵的天敵，同時解決步兵沒有天敵的問題），騎兵申報 mustEngageReason 讓長槍的慢速相剋成立。counter-matrix 檢查會完全通過：四個單位都有 ≥1.2 的工作對象與 ≤0.8 的天敵。但跑 equilibrium 會發現長槍只佔 8.9%、弓兵幾乎是 0%——它們剋的東西出現得不夠多，所以仍然是裝飾單位。修法不是強化它們，而是提高它們所剋單位的出場率。可用的健康起手值見 rts-4-unit-healthy.json。",
+  "$command": "node src/cli.ts counter-matrix templates/counter-matrices/rts-4-unit-cells-pass-equilibrium-fails.json",
+  "$thenTry": "node src/cli.ts equilibrium templates/counter-matrices/rts-4-unit-cells-pass-equilibrium-fails.json",
+  "$expectedFindings": [
+    "counter-matrix：無 error 與 warning，只有 PAPER_COUNTER_EXEMPT 的 info",
+    "equilibrium：DECORATIVE_UNIT（長槍 P 與弓兵 B）"
+  ],
+  "$expectedCodes": ["I:PAPER_COUNTER_EXEMPT"],
+  "$expectedCodesSecond": ["E:DECORATIVE_UNIT"],
+  "budget": 600,
+  "units": [
+    {
+      "id": "L",
+      "name": "步兵",
+      "cost": 50,
+      "hp": 100,
+      "dps": 10,
+      "speed": 3,
+      "range": 1
+    },
+    {
+      "id": "P",
+      "name": "長槍",
+      "cost": 60,
+      "hp": 120,
+      "dps": 8,
+      "speed": 3,
+      "range": 1,
+      "dpsVs": { "C": 20 }
+    },
+    {
+      "id": "C",
+      "name": "騎兵",
+      "cost": 120,
+      "hp": 250,
+      "dps": 25,
+      "speed": 6,
+      "range": 1,
+      "mustEngageReason": "騎兵的主要價值是襲擊採集者與後排，必須進入對手基地才能兌現，所以無法對長槍長期拒戰"
+    },
+    {
+      "id": "B",
+      "name": "弓兵",
+      "cost": 75,
+      "hp": 110,
+      "dps": 14,
+      "speed": 3,
+      "range": 5,
+      "dpsVs": { "L": 28 }
+    }
+  ]
+}

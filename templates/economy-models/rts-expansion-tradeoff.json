@@ -1,0 +1,31 @@
+{
+  "$comment": "resource-economy.md §2.2 與 §3.1 的 RTS 經濟起手值。這組數字示範策略遊戲最核心的張力：採集者複利每 49.5 秒倍增，而擴張 50 秒回本。擴張是否安全完全由地圖出生距離決定——同一組經濟數值在大地圖上鼓勵擴張、在小地圖上鼓勵速攻。threatTime 要從 map-geometry 範本的 t_rush 算出來，不要憑感覺填。",
+  "$command": "node src/cli.ts economy templates/economy-models/rts-expansion-tradeoff.json",
+  "$pairWith": "node src/cli.ts map templates/map-geometry/rts-spawn-distance.json — 那裡算出的 t_rush 就是這裡的 threatTime",
+  "$expectedFindings": [
+    "WORKER_DOUBLING（info：倍增時間 49.5 秒）",
+    "EXPANSION_FREE（warning：t_rush 120 秒時擴張回收 2.4 倍，貪是正解、開局公式化）",
+    "UPKEEP_SOFT_CAP（info：A* = 2000）"
+  ],
+  "$expectedCodes": ["I:UPKEEP_SOFT_CAP", "I:WORKER_DOUBLING", "W:EXPANSION_FREE"],
+  "$threeFixEntries": {
+    "提高 C_exp": "基地更貴。副作用是全域降低擴張，可能讓後期資源不足。",
+    "降低 r_exp": "新基地產出較低。等於 4X 式的遞減報酬，可能讓地圖後半沒價值。",
+    "降低 t_rush": "縮短出生距離或加快早期單位。副作用最大——t_rush 是全域參數，動它會同時影響所有相剋的 TTC，要重測全部。"
+  },
+  "subtype": "rts",
+  "hasNegativeFeedback": true,
+  "worker": {
+    "cost": 50,
+    "yield": 0.7
+  },
+  "expansion": {
+    "cost": 400,
+    "addedFlow": 8,
+    "threatTime": 120
+  },
+  "upkeep": {
+    "income": 20,
+    "rate": 0.01
+  }
+}

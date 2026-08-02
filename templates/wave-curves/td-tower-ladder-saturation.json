@@ -1,0 +1,31 @@
+{
+  "$comment": "tower-defense.md §4 的塔位飽和案例，也是本 Power 最實用的一支檢查。它做兩件事：(1) 抓出升級陷阱——新建塔的 η = 0.5 高於所有升級階（0.4 / 0.36 / 0.325），所以在塔位充足的地圖上最優解是無限鋪基礎塔，升級系統會變成裝飾品；(2) 算出塔位飽和的波次與由此產生的隱形難度牆。填滿 12 個塔位需要 1200 金，G(8)=1148.7 還不夠、G(9)=1343.6 夠了，所以第 9 波飽和。從那一波起邊際 η 由 0.5 掉到 0.4 再掉到 0.36，第 20 波的實際可達 DPS 只有恆定 η 估計的 80.1%，代回壓力比會從設計意圖的 0.75 變成 0.94——已經逼近漏怪門檻。",
+  "$command": "node src/cli.ts tower-portfolio templates/wave-curves/td-tower-ladder-saturation.json",
+  "$expectedFindings": [
+    "UPGRADE_TRAP（升級 η 全低於新建的 0.5）",
+    "SLOT_SATURATION（第 9 波飽和）",
+    "HIDDEN_DIFFICULTY_WALL（實際/估計 DPS = 0.801，難度高出約 25%）"
+  ],
+  "$expectedCodes": ["E:HIDDEN_DIFFICULTY_WALL", "W:SLOT_SATURATION", "W:UPGRADE_TRAP"],
+  "$threeFixes": {
+    "改 H(n) 斜率": "在飽和波次後降低 HP 成長率。最直接，但要重算整條曲線。",
+    "讓升級的 η 不低於新建": "例如升級 1 改為 100 金 +55 DPS（η = 0.55）。升級變成優選，基礎塔鋪滿後仍能線性成長；但可能讓單塔過強。",
+    "隨波次開放新塔位": "每 5 波多 2 個塔位，維持 η ≈ 0.5；但新塔位要在有用的位置，要與路徑設計配合。"
+  },
+  "$correctGeneralApproach": "不要用常數 η 估 D(n)。用 perWaveDps() 算出逐波實際可達 DPS，再填回 td-20-wave-coupled.json 的 dpsOverride 欄位重跑 P(n)。這就是 tower-defense.md §4.3 說的『正確的通用做法』。",
+  "waves": 20,
+  "slots": 12,
+  "coverage": 0.6,
+  "assumedEta": 0.5,
+  "income": {
+    "startingGold": 200,
+    "baseIncome": 100,
+    "growth": 1.1
+  },
+  "ladder": [
+    { "label": "基礎塔", "cost": 100, "dpsGain": 50 },
+    { "label": "升級 1", "cost": 150, "dpsGain": 60 },
+    { "label": "升級 2", "cost": 250, "dpsGain": 90 },
+    { "label": "升級 3", "cost": 400, "dpsGain": 130 }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$comment": "最小可用的循環相剋：三單位、對稱、均衡為各 1/3。適合回合制起手，因為回合制的相剋必須靠場上既有單位執行（§6.3），單位種類多了下層科技在遊戲結束前用不到。三單位的均衡有封閉解，所以 equilibrium 會同時輸出數值解與封閉解供覆核。注意 §5.1 的警告在這裡最強烈：三選一且同時決策時均衡期望值為零，勝負由猜測決定。回合制通常是完全資訊，所以決策點必須來自位置、地形與集火目標的選擇，不是來自猜對手出什麼。",
+  "$command": "node src/cli.ts counter-matrix templates/counter-matrices/tbs-3-unit-minimal-cycle.json",
+  "$thenTry": "node src/cli.ts equilibrium templates/counter-matrices/tbs-3-unit-minimal-cycle.json",
+  "$expectedFindings": [
+    "counter-matrix：完全無發現",
+    "equilibrium：無 error；各 33.3%，遠高於門檻 1/(2×3)=16.7%；並附 EQUILIBRIUM_CROSSCHECK 的 info 讓你確認數值解與封閉解一致"
+  ],
+  "$expectedCodes": [],
+  "$expectedCodesSecond": ["I:EQUILIBRIUM_CROSSCHECK"],
+  "budget": 600,
+  "units": [
+    {
+      "id": "INF",
+      "name": "步兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 1,
+      "dpsVs": { "ARC": 30 }
+    },
+    {
+      "id": "ARC",
+      "name": "弓兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 4,
+      "dpsVs": { "CAV": 30 }
+    },
+    {
+      "id": "CAV",
+      "name": "騎兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 1,
+      "dpsVs": { "INF": 30 }
+    }
+  ]
+}

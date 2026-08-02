@@ -1,0 +1,70 @@
+{
+  "$comment": "同時通過 §3 單格判準與 §4 均衡 support 的起手值，可當新專案的結構基準。單位數是 5 而不是 4，這一點是刻意的：偶數個單位的純循環在數學上退化。N=4 時「對角配對」（第 1 對第 3、第 2 對第 4）互為對合，若把對角設成中性，賽局會有多組均衡（例如只出第 1 與第 3 個單位、各 50% 也是均衡），support 檢查的判定就會隨求解器落在哪一組而變；若把對角設成有傾斜，又會破壞循環對稱、把其中一個單位壓到 0%。N 為奇數時 next2 與 prev2 是不同單位，循環結構可以完整成立，均衡唯一且為均勻分佈。",
+  "$command": "node src/cli.ts counter-matrix templates/counter-matrices/rts-5-unit-healthy.json",
+  "$thenTry": "node src/cli.ts equilibrium templates/counter-matrices/rts-5-unit-healthy.json",
+  "$expectedFindings": [
+    "counter-matrix：完全無發現",
+    "equilibrium：完全無發現；五個單位各約 20%，皆高於門檻 1/(2×5)=10%"
+  ],
+  "$expectedCodes": [],
+  "$expectedCodesSecond": [],
+  "$designNotes": {
+    "structure": "循環順序 L → P → C → B → S → L。每個單位剋下一個（交換率 1.5）、弱剋下兩個（1.15），並對應地被上一個剋（0.667）與被上兩個弱剋（0.870）。",
+    "howToRealise": "全單位成本 100、HP 200、基礎 DPS 20。等資源 600 時各 6 隻、總 HP 1200、總 DPS 120，此時 E(X,Y) 退化成純 DPS 比 D(X→Y)/D(Y→X)，方便手算覆核：30/20 = 1.5、23/20 = 1.15。",
+    "eachUnitPattern": "dpsVs 只需填兩格：對下一個單位 30、對下兩個單位 23。其餘用基礎 DPS 20。",
+    "criticalCaveat": "所有單位的成本、HP、速度、基礎 DPS 都相同，所以這組值是 §5.1 警告的『純剪刀石頭布』——只有一個決策維度，同時決策下均衡期望值為零，技術差異會被抹平。它是結構上正確的起點，不是可出貨的數值。必須再加上 §5.3 的四個深度維度（成本差、機動差、射程差、科技／建造時間差），並用 ttc-cases.json 驗證相剋在實戰中來得及。"
+  },
+  "budget": 600,
+  "units": [
+    {
+      "id": "L",
+      "name": "步兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 1,
+      "dpsVs": { "P": 30, "C": 23 }
+    },
+    {
+      "id": "P",
+      "name": "長槍",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 2,
+      "dpsVs": { "C": 30, "B": 23 }
+    },
+    {
+      "id": "C",
+      "name": "騎兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 1,
+      "dpsVs": { "B": 30, "S": 23 }
+    },
+    {
+      "id": "B",
+      "name": "弓兵",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 4,
+      "dpsVs": { "S": 30, "L": 23 }
+    },
+    {
+      "id": "S",
+      "name": "攻城",
+      "cost": 100,
+      "hp": 200,
+      "dps": 20,
+      "speed": 4,
+      "range": 6,
+      "dpsVs": { "L": 30, "P": 23 }
+    }
+  ]
+}

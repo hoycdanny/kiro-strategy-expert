@@ -1,0 +1,52 @@
+{
+  "$comment": "map-and-vision.md 的複合失敗案例：一張讓雙方龜著不動的地圖。四個問題各自獨立成立。(1) 單一窄隘口 w=3、6 隻遠程能越射 → 守方優勢 3.0，只需 1/3 的兵力價值就能守住，而且只有一條攻擊路徑 → 進攻在數學上不划算，不論單位怎麼平衡。(2) 沒有迷霧 → RTS 的相剋退化成後動者永遠針對先動者，主動出擊變成劣勢策略。(3) 偵查成本 200 高於期望價值 150 → 沒人偵查（不過既然沒有迷霧，這一項本來就沒作用）。(4) 地形傷害加成 +30% 大於相剋走廊寬度 ±20% → 地形能翻轉相剋，玩家無法從單位組成預測交戰結果，而且你的矩陣檢查結果在該地形上不成立。(5) 鏡像對稱翻轉左右，會累積成可量測的勝率偏差。",
+  "$command": "node src/cli.ts map templates/map-geometry/rts-turtle-map-broken.json",
+  "$expectedFindings": [
+    "ATTACK_NEVER_WORTH_IT（error：守方優勢 3.0 且只有一條路徑）",
+    "SCOUTING_NOT_WORTH_IT（error：成本 200 > V_scout 150）",
+    "SCOUT_COST_SHARE（warning：偵查成本佔軍隊價值 33%）",
+    "RTS_WITHOUT_FOG（error）",
+    "TERRAIN_BONUS_FLIPS_COUNTERS（error：+30% ≥ 走廊寬度 20%）",
+    "MIRROR_SYMMETRY_HANDEDNESS（warning）",
+    "RUSH_VS_EXPANSION（warning：距離 200 讓 t_rush 拉到 125 秒，擴張仍然近乎免費）"
+  ],
+  "$expectedCodes": [
+    "E:ATTACK_NEVER_WORTH_IT",
+    "E:RTS_WITHOUT_FOG",
+    "E:SCOUTING_NOT_WORTH_IT",
+    "E:TERRAIN_BONUS_FLIPS_COUNTERS",
+    "W:MIRROR_SYMMETRY_HANDEDNESS",
+    "W:RUSH_VS_EXPANSION",
+    "W:SCOUT_COST_SHARE"
+  ],
+  "$fixes": {
+    "隘口": "提供至少 2 條獨立攻擊路徑，或空中／傳送等繞過手段。或把 w 加寬——w 從 3 到 6 時，遠程數量固定的話優勢降到 2.0。另一個解是 AoE：擠在隘口的部隊密度高，AoE 的有效倍率上升，所以有 AoE 單位的遊戲可以容忍更窄的隘口。",
+    "迷霧": "RTS 必須有主動迷霧。迷霧讓偵查成為有成本的行動，這才是相剋有技術含量的來源。",
+    "偵查": "偵查手段的成本應該在當時軍隊價值的 10% 以內，要便宜到值得反覆派出。",
+    "地形": "優先用視野加成而不是傷害加成。視野加成只影響時機（給時間窗口），不改變交換率的結構；傷害加成會讓矩陣檢查在特定地形上失效，而你不會為每種地形重算矩陣。若一定要用傷害加成，幅度要小於相剋走廊寬度。",
+    "對稱": "1v1 用點對稱（180° 旋轉）而非鏡像對稱（軸反射）。"
+  },
+  "subtype": "rts",
+  "visionModel": "none",
+  "symmetry": "mirror",
+  "terrainDamageBonus": 1.3,
+  "expansionPayback": 50,
+  "rush": {
+    "tech": 30,
+    "build": 45,
+    "distance": 200,
+    "speed": 4
+  },
+  "chokepoint": {
+    "width": 3,
+    "rangedOverflow": 6
+  },
+  "attackPaths": 1,
+  "scout": {
+    "cost": 200,
+    "eInformed": 1.5,
+    "eUninformed": 1,
+    "batchValue": 300,
+    "armyValue": 600
+  }
+}

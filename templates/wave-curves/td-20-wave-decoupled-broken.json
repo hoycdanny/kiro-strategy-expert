@@ -1,0 +1,26 @@
+{
+  "$comment": "tower-defense.md §2.2 的失敗案例：波次 HP 曲線被當成自由參數獨立設計（每波 ×1.25），而每波收入只成長 ×1.10。這是「前期正常、後期完全不可能過」的完整機制，也是塔防最常見的難度失衡。hp 陣列由 540 起算（540 = 理想的 H(1) = 2.7 × 200），所以 P(1) 仍是 0.75，問題完全來自成長率不一致。診斷方式是把整條 P(n) 畫出來看斜率，不是逐波調 HP——單獨把第 20 波的 HP 改小只會讓第 19 波變成新的牆。",
+  "$whyNot11x": "§2.2 的公式 (h/g)^(n-1) 裡的 g 是**累積金錢 G(n)** 的成長率，不是每波收入的成長率。這組參數的每波收入成長率是 1.10，但因為 G₀ = 200 遠小於純等比所需的 I₁/(g−1) = 1000，前期的累積金錢成長得比 1.10 快，所以實際偏移是 P(20)/P(1) = 1.958/0.750 ≈ 2.61 倍，不是 (1.25/1.10)^19 ≈ 11.3 倍。跑這個範本時看 metrics 的 P_ratio_last_over_first 與 effectiveCumulativeGrowth 就能對照。這個區別很實際：拿 11.3 去反推該砍多少 HP 會砍過頭。",
+  "$command": "node src/cli.ts wave-curve templates/wave-curves/td-20-wave-decoupled-broken.json",
+  "$expectedFindings": [
+    "CURVE_MONOTONE_RISING（單調上升 16 波，超過整條曲線的一半）",
+    "WAVE_LEAKS（第 14 波起 P > 1，會漏怪）",
+    "WAVE_OUT_OF_CORRIDOR（第 3–13 波落在走廊外）"
+  ],
+  "$expectedCodes": ["E:CURVE_MONOTONE_RISING", "E:WAVE_LEAKS", "W:WAVE_OUT_OF_CORRIDOR"],
+  "$howToFix": "把 hp 的成長率改成與收入相同的 1.10（也就是刪掉 hp 欄位改用 pTarget 反推），或反過來把收入成長率提高到 1.25。兩者都可以，但必須一起改——它們是同一個設計物件的兩面。",
+  "waves": 20,
+  "income": {
+    "startingGold": 200,
+    "baseIncome": 100,
+    "growth": 1.1
+  },
+  "eta": 0.5,
+  "coverage": 0.6,
+  "exposure": 12,
+  "pTarget": 0.75,
+  "hp": [
+    540, 675, 844, 1055, 1318, 1648, 2060, 2575, 3219, 4024, 5030, 6288, 7859,
+    9824, 12280, 15350, 19188, 23985, 29981, 37476
+  ]
+}

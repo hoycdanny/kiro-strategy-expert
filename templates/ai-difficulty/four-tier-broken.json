@@ -1,0 +1,59 @@
+{
+  "$comment": "ai-opponent.md 與 verification-policy.md §2.5 的複合失敗案例，四個問題同時存在。最重要的是階梯反轉：hard 的勝率 30% 卻低於 extreme 的 35%——這是真實會發生的 bug，成因通常是高難度給了 AI 更多資源但它的作戰層不會用，資源閒置卻犧牲了其他行為品質。只有量測才會發現。另外 extreme 用全圖全知，反應延遲測試一定會抓到（Δ_react < Δ_min_scout），玩家錄一段影片就能證明；hard 的 1.5× 加成在 20 隻的交戰中讓對手多約 10 隻，任何會看單位數量的玩家都會察覺，而且加成未公開。",
+  "$command": "node src/cli.ts ai-ladder templates/ai-difficulty/four-tier-broken.json",
+  "$expectedFindings": [
+    "LADDER_INVERTED（error：hard → extreme 勝率上升）",
+    "LADDER_STEP_TOO_STEEP（warning：easy → normal 差 45 個百分點）",
+    "BONUS_OBVIOUS（error：hard 的 1.5× 與 extreme 的 2.0× 都未公開）",
+    "BONUS_NOTICEABLE（warning：normal 的 1.2× 進階玩家會察覺，標為 UNVERIFIED）",
+    "OMNISCIENT_AI（error：extreme 用全圖全知）",
+    "WIN_RATE_OUT_OF_CORRIDOR（warning：easy 的 95% 與 extreme 的 35% 落在建議區間外）"
+  ],
+  "$expectedCodes": [
+    "E:BONUS_OBVIOUS",
+    "E:LADDER_INVERTED",
+    "E:OMNISCIENT_AI",
+    "W:BONUS_NOTICEABLE",
+    "W:LADDER_STEP_TOO_STEEP",
+    "W:WIN_RATE_OUT_OF_CORRIDOR"
+  ],
+  "$fixOrder": [
+    "1. 先修階梯反轉：檢查 extreme 的加成是否讓 AI 的行為層級變差，而不是只加大加成",
+    "2. 把 extreme 的知識模型從 omniscient 升級到 delayed-omniscient（τ ≈ 偵查往返時間 / 2），這是性價比最好的一檔——省掉整個 belief state 的實作，但反應延遲測試不會立刻抓到",
+    "3. 把資源加成降到 1.15× 以下，或公開它",
+    "4. 更好的做法：把加成移到玩家無法觀測與比對的量上——AI 的決策延遲、偵查效率、組成選擇品質、犯錯頻率。「AI 反應比較快」與「AI 資源比較多」對玩家而言是完全不同的體驗，即使效果都是它的部隊來得更早更多"
+  ],
+  "$runTheseTestsToo": "reactionLatencyTest 與 resourceBonusAudit（ai-opponent.md §5）。這兩個測試要納入回歸測試——AI 改版時若有人為了「AI 反應太慢」而降低延遲 τ，測試會抓到。",
+  "engagementSize": 20,
+  "bonusDisclosed": false,
+  "deceptionIsCore": false,
+  "levels": [
+    {
+      "name": "easy",
+      "referenceWinRate": 0.95,
+      "resourceBonus": 1,
+      "knowledgeModel": "belief-state"
+    },
+    {
+      "name": "normal",
+      "referenceWinRate": 0.5,
+      "resourceBonus": 1.2,
+      "knowledgeModel": "delayed-omniscient",
+      "knowledgeDelay": 25
+    },
+    {
+      "name": "hard",
+      "referenceWinRate": 0.3,
+      "resourceBonus": 1.5,
+      "knowledgeModel": "delayed-omniscient",
+      "knowledgeDelay": 10
+    },
+    {
+      "name": "extreme",
+      "$bug": "勝率比 hard 高 → 階梯反轉。加成拉到 2.0× 但作戰層不會用，資源閒置。",
+      "referenceWinRate": 0.35,
+      "resourceBonus": 2,
+      "knowledgeModel": "omniscient"
+    }
+  ]
+}

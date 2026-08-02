@@ -1,0 +1,52 @@
+{
+  "$comment": "塔防 P(n) 掃描的模擬規格。這不是隨機模擬，是確定性計算加上購買策略模擬——所以它是本 Power 唯一可以完全用 CLI 跑完的驗證情境（wave-curve + tower-portfolio 兩個 command）。最重要的一條：必須跑多種購買策略，因為玩家不只一種。貪心購買是 DPS 的上界，所以算出的 P(n) 是難度的下界，實際玩家會更吃力。",
+  "$reference": "verification-policy.md §2.4、tower-defense.md §1、§4",
+  "$appliesTo": ["tower-defense"],
+  "$replacesMirrorMatchup": "塔防沒有鏡像對戰（敵人不建塔、不交換），所以 mirror-matchup.json 在這裡不存在。RTS 的無敵單位檢測要換成逐波塔效率排名（td-tower-dominance 範本）。",
+  "$howToRunWithCli": [
+    "1. node src/cli.ts tower-portfolio templates/wave-curves/td-tower-ladder-saturation.json — 取得塔位飽和波次與實際可達 DPS",
+    "2. 用 perWaveDps() 產生逐波實際 DPS，填入 wave-curve 範本的 dpsOverride",
+    "3. node src/cli.ts wave-curve <你的檔> — 取得完整 P(n) 曲線與走廊判定",
+    "4. node src/cli.ts tower-dominance <你的檔> — 逐波塔效率排名"
+  ],
+  "setup": {
+    "deterministic": "不需要隨機種子——收入曲線與波次表都是設計者掌控的確定性函數（除非有經濟塔）",
+    "purchaseStrategies": {
+      "$note": "四種策略代表不同的玩家，必須全部跑。只跑貪心會漏掉新手會漏怪的事實。",
+      "greedy": "按 η 降序購買 → 已看過攻略的最優玩家 → 難度下界",
+      "baseOnly": "只鋪基礎塔不升級 → 新手",
+      "fewUpgraded": "只升級少數塔 → 直覺派玩家",
+      "economyFirst": "先投資經濟塔（若有）→ 貪心流，中期 P 高、後期低"
+    },
+    "bossWaves": "Boss 波必須另用 D_single(n) 評估。AoE 塔對單一 Boss 的有效 DPS 會塌縮到單體值",
+    "mazing": "若允許 mazing，L 從設計者控制的常數變成玩家控制的變數。要分別跑「不 mazing」與「最大 mazing」兩組，並確認同一條曲線是否還能同時服務兩種玩家"
+  },
+  "outputs": [
+    "每種購買策略的 P(n) 曲線（n = 1..N）",
+    "P(n) 的最小值、最大值、以及超出走廊的波次清單",
+    "塔位飽和的波次",
+    "Boss 波的 D_single(n) 另算一組",
+    "P(N)/P(1) 的實際比值與累積金錢的等效成長率",
+    "逐波各塔的 η_eff 排名"
+  ],
+  "acceptance": {
+    "normalWaves": "一般波次 P(n) ∈ [0.60, 0.85]",
+    "hardWaves": "難關波次 P(n) ∈ [0.85, 0.95]",
+    "optimalMustNotLeak": "最優策略下 P(n) 不得 > 1.0，否則連最優玩家都會漏",
+    "noviceLeakBudget": "新手策略下 P(n) > 1.0 的波次數量要在可接受範圍——用漏出比例 1 − 1/P 換算生命值消耗，加總不超過你的生命值預算",
+    "curveShape": "P(n) 不得單調上升或單調下降超過整條曲線的一半長度",
+    "noDominantTower": "沒有塔在所有波次都是 η_eff 最高，也沒有塔在所有波次都不在前段"
+  },
+  "cannotProve": [
+    "實際難度。同樣的 H(n) 用不同的敵人數量／單體 HP 分配會產生不同的實際難度，P(n) 只是第一層篩選",
+    "玩家的塔位選擇品質。u（覆蓋率）是粗估，實際覆蓋率因塔位而異",
+    "緊張感與節奏。P(n) 在走廊內不代表玩起來刺激",
+    "過殺造成的傷害浪費與減速效果對 L 的延長，除非改用逐 tick 模擬"
+  ],
+  "reportMustInclude": [
+    "四種購買策略的曲線並列，不要只給貪心",
+    "明說貪心解是上界、P(n) 是難度下界，實際玩家會更吃力",
+    "塔位飽和波次與該處 η 的階梯下降幅度",
+    "Boss 波用的是 D_single 而非 D"
+  ]
+}

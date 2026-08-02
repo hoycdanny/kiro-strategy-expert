@@ -1,0 +1,36 @@
+{
+  "name": "kiro-strategy-expert",
+  "version": "0.2.0",
+  "description": "Kiro Power for strategy game design — RTS / turn-based / 4X / tower defense. Engine-agnostic design models plus a zero-dependency balance verification toolkit.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "test:property": "node --test \"tests/property/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "node src/cli.ts",
+    "check:examples": "node src/cli.ts selftest",
+    "check:json": "node .github/scripts/validate-json.mjs",
+    "verify": "npm run typecheck && npm test && npm run check:examples && npm run check:json"
+  },
+  "keywords": [
+    "kiro-power",
+    "strategy",
+    "rts",
+    "4x",
+    "turn-based",
+    "tower-defense",
+    "game-balance",
+    "counter-matrix",
+    "wave-curve"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "typescript": "5.8.3"
+  }
+}

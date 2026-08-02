@@ -1,0 +1,24 @@
+{
+  "$comment": "turn-structure.md §1.3 的替代結構。當 L 無法降低（遊戲核心就是高殺傷的戰術對決）時，就不該用 IGOUGO，該改用交替啟動。這裡刻意保留 L = 0.30 不變，只把結構換掉——工具就不再報 ALPHA_STRIKE_DECISIVE，因為交替啟動的先手打擊量只與每次啟動的單位數成正比（這裡是 2），而不是與整個軍隊規模成正比。這是「同樣的殺傷率、不同的結構」的直接對照，可以和 igougo-alpha-strike-broken.json 並排跑。注意工具只檢查結構層；交替啟動仍有「誰先啟動」的小優勢，實測 Δ 還是要跑。",
+  "$command": "node src/cli.ts turn templates/turn-structures/alternate-activation.json",
+  "$compareWith": "node src/cli.ts turn templates/turn-structures/igougo-alpha-strike-broken.json",
+  "$expectedFindings": [
+    "無 ALPHA_STRIKE_DECISIVE（結構換掉就消失，L 沒有改變）",
+    "DECISION_BREADTH（warning：30 隻的組合量級仍在）",
+    "無先後手 error（實測 Δ = 0.015，落在 0.02–0.05 以下的競技可接受範圍）"
+  ],
+  "$expectedCodes": ["W:DECISION_BREADTH"],
+  "$tradeoff": "交替啟動的代價是節奏較慢：每次只能動 1–2 個單位，一個回合要來回多次。若你的單位數很多，實際遊玩時間會明顯拉長。",
+  "structure": "alternate-activation",
+  "lethality": 0.3,
+  "armySize": 30,
+  "unitsPerActivation": 2,
+  "actionsPerUnit": 4,
+  "apCarryover": "none",
+  "randomAp": false,
+  "targetEpsilon": 0.01,
+  "measured": {
+    "firstPlayerWins": 5150,
+    "games": 10000
+  }
+}

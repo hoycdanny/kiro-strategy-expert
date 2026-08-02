@@ -1,0 +1,36 @@
+{
+  "$comment": "turn-structure.md §1 與 §3 的複合失敗案例，示範本 Power 最強調的一個診斷：先手一直贏有兩個不同的原因，修法完全不同。這裡兩個都壞了——L = 0.30 讓先手戰力優勢在第 3 回合就達 2.13 倍（alpha strike），同時實測 Δ = 0.08 遠超結構性補償門檻 0.05。若只看到 Δ 就給後手額外資源，根本沒用，因為真正的機制是回合結構。另外 AP 無上限進位會把有效 L 推得更高，30 隻的軍隊規模又讓 IGOUGO 的先手優勢隨規模放大，主動權還決定行動次數讓速度變成超線性價值。",
+  "$command": "node src/cli.ts turn templates/turn-structures/igougo-alpha-strike-broken.json",
+  "$expectedFindings": [
+    "ALPHA_STRIKE_DECISIVE（error：L = 0.30，第 3 回合定勝負）",
+    "AP_CARRYOVER_WITH_IGOUGO（error：無上限進位讓有效 L 趨近 1）",
+    "IGOUGO_SCALES_WITH_ARMY（warning：30 隻要在最大規模下量測）",
+    "DECISION_BREADTH（warning：30 隻 × 4 動作 ≈ 1.15e18 種組合）",
+    "FIRST_PLAYER_ADVANTAGE（error：Δ = 0.08，並提醒先確認是不是 alpha strike）"
+  ],
+  "$expectedCodes": [
+    "E:ALPHA_STRIKE_DECISIVE",
+    "E:AP_CARRYOVER_WITH_IGOUGO",
+    "E:FIRST_PLAYER_ADVANTAGE",
+    "W:DECISION_BREADTH",
+    "W:IGOUGO_SCALES_WITH_ARMY"
+  ],
+  "$noteOnInitiative": "本範本的 structure 是 igougo，所以 §1.4 的主動權檢查不會觸發。要看那一項請把 structure 改成 initiative 並加上 initiativeAffectsFrequency: true。",
+  "$fixOrder": [
+    "1. 先降 L：降低單回合殺傷率，或改用交替啟動把先手打擊量從『全軍』壓到『每次啟動的單位數』",
+    "2. AP 改為不可進位或設緊的上限",
+    "3. 重新量測 Δ。若 L 修好後 Δ 自然落到 0.02 以內，就不需要任何補償機制",
+    "4. Δ 仍大且第一手影響力高時，才考慮補償。交換規則（pie rule）是最根本的結構解，因為它迫使先手方主動下出平衡的開局"
+  ],
+  "structure": "igougo",
+  "lethality": 0.3,
+  "armySize": 30,
+  "actionsPerUnit": 4,
+  "apCarryover": "unlimited",
+  "randomAp": false,
+  "targetEpsilon": 0.01,
+  "measured": {
+    "firstPlayerWins": 5800,
+    "games": 10000
+  }
+}

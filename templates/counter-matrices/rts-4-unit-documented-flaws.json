@@ -1,0 +1,53 @@
+{
+  "$comment": "unit-counters.md §2 的原始四單位範例。刻意保留兩個已知失衡，用來確認工具真的抓得出來：步兵沒有天敵（row_min 0.92，安全的萬用選擇），弓兵是死單位（row_max 0.65）。跑 equilibrium 還會看到長槍的均衡機率只有 8.9%，低於 1/(2N)=16.7% 的門檻。修好的版本見 rts-4-unit-healthy.json。",
+  "$command": "node src/cli.ts counter-matrix templates/counter-matrices/rts-4-unit-documented-flaws.json",
+  "$thenTry": "node src/cli.ts equilibrium templates/counter-matrices/rts-4-unit-documented-flaws.json",
+  "$expectedFindings": [
+    "NO_PREDATOR（步兵 I：row_min 0.92，沒有真正的天敵）",
+    "DEAD_UNIT（弓兵 A：row_max 0.65，從不獲利）",
+    "PAPER_COUNTER（長槍 S 剋騎兵 C 但速度 3 < 6，無法強迫交戰）",
+    "DECORATIVE_UNIT（長槍 S 的均衡機率只有 8.9%，僅 equilibrium 會報）"
+  ],
+  "$expectedCodes": ["E:DEAD_UNIT", "W:NO_PREDATOR", "W:PAPER_COUNTER"],
+  "$expectedCodesSecond": ["E:DECORATIVE_UNIT"],
+  "budget": 600,
+  "units": [
+    {
+      "id": "I",
+      "name": "步兵",
+      "cost": 50,
+      "hp": 100,
+      "dps": 10,
+      "speed": 3,
+      "range": 1
+    },
+    {
+      "id": "S",
+      "name": "長槍",
+      "cost": 60,
+      "hp": 120,
+      "dps": 8,
+      "speed": 3,
+      "range": 1,
+      "dpsVs": { "C": 20 }
+    },
+    {
+      "id": "C",
+      "name": "騎兵",
+      "cost": 120,
+      "hp": 250,
+      "dps": 25,
+      "speed": 6,
+      "range": 1
+    },
+    {
+      "id": "A",
+      "name": "弓兵",
+      "cost": 75,
+      "hp": 70,
+      "dps": 14,
+      "speed": 3,
+      "range": 5
+    }
+  ]
+}

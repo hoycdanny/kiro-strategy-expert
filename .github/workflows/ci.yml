@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22.6 is the floor for native TypeScript execution; 24 is what we develop on.
+        node-version: ["22.x", "24.x"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install devDependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit, property and integration tests
+        run: npm test
+
+      # This is the load-bearing check: it recomputes every worked example in the
+      # steering files. A failure means the docs and the code disagree, which is
+      # the one kind of defect this project most needs to catch.
+      - name: Steering examples reproduce
+        run: npm run check:examples
+
+      - name: Templates and hooks are valid JSON
+        run: node .github/scripts/validate-json.mjs

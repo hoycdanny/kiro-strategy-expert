@@ -1,0 +1,22 @@
+{
+  "$comment": "tower-defense.md §3 的完整可驗算範例：波次曲線與收入曲線完美耦合。省略 hp 欄位時工具會用 pTarget 反推理想的 H(n)，所以整條 P(n) 恆等於 0.75，全程留在一般波次走廊 [0.60, 0.85] 內。驗算捷徑：H(n) = pTarget × η × u × L × G(n) = 0.75 × 0.5 × 0.6 × 12 × G(n) = 2.7 × G(n)。這是理想上界——它假設 η 恆為 0.5，但塔位飽和後實際 η 會階梯下降。要看真實難度請跑 td-tower-ladder-saturation.json，再把它算出的逐波 DPS 填回這裡的 dpsOverride。",
+  "$command": "node src/cli.ts wave-curve templates/wave-curves/td-20-wave-coupled.json",
+  "$expectedFindings": ["完全無發現；P(n) 全程 0.750"],
+  "$expectedCodes": [],
+  "$verifyByHand": {
+    "G(20)": "200 + 100 × (1.10^19 − 1) / 0.10 = 200 + 1000 × 5.1159 = 5315.9",
+    "D(20)": "5315.9 × 0.5 × 0.6 = 1594.8",
+    "H(20)": "0.75 × 1594.8 × 12 = 14353",
+    "P(20)": "14353 / (1594.8 × 12) = 0.75"
+  },
+  "waves": 20,
+  "income": {
+    "startingGold": 200,
+    "baseIncome": 100,
+    "growth": 1.1
+  },
+  "eta": 0.5,
+  "coverage": 0.6,
+  "exposure": 12,
+  "pTarget": 0.75
+}

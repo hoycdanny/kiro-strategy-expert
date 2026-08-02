@@ -1,0 +1,49 @@
+{
+  "$comment": "TTC（反制抵達時間）檢查。矩陣裡的相剋若來不及做出來，在實戰中就不存在——玩家唯一的應對變成預判，於是回到 §5.1 的猜拳。第一筆是 unit-counters.md §6.1 的文件範例（遲到 85 秒，相剋不存在）；後三筆是 §6.2 四種修法各自的效果，可以直接對照哪個入口最有效。修法優先順序：先降 t_detect（給威脅明顯的前置徵兆），再降 t_build（允許平行生產），最後才動傷害——前兩者保留雙方的策略意圖，改傷害會消滅一個 build。",
+  "$command": "node src/cli.ts ttc templates/counter-matrices/ttc-cases.json",
+  "$expectedFindings": [
+    "COUNTER_TOO_LATE（原始設計，遲到 85 秒）",
+    "COUNTER_TIGHT（修法一與修法二：相剋成立但只剩 5 秒餘裕，偵查稍晚或生產稍有延誤就會失效）",
+    "修法四乾淨通過（餘裕 75 秒）"
+  ],
+  "$expectedCodes": ["E:COUNTER_TOO_LATE", "W:COUNTER_TIGHT"],
+  "$readThis": "修法一與修法二各自只把時間軸拉回剛好夠用，兩者的餘裕都不到威脅致命時間的 15%。這說明單一入口通常不足——實務上要組合兩個入口，或接受這個相剋需要玩家提前準備。",
+  "cases": [
+    {
+      "label": "原始設計：防空反制空軍",
+      "$note": "對手 t=180 開始生產空軍，t=260 可摧毀關鍵建築。單一生產隊列 3 隻 × 25 秒 = 75。",
+      "detect": 190,
+      "tech": 60,
+      "build": 75,
+      "travel": 20,
+      "threatLethal": 260
+    },
+    {
+      "label": "修法一：降低 t_detect（空軍需要顯眼的前置建築）",
+      "$note": "代價是減少奇襲的價值，開局變公式化。",
+      "detect": 100,
+      "tech": 60,
+      "build": 75,
+      "travel": 20,
+      "threatLethal": 260
+    },
+    {
+      "label": "修法二：降低 t_build（防空可平行生產）",
+      "$note": "3 隻並行 25 秒。代價是反制變廉價，威脅方的投資報酬下降。",
+      "detect": 190,
+      "tech": 60,
+      "build": 25,
+      "travel": 20,
+      "threatLethal": 300
+    },
+    {
+      "label": "修法四：提高 t_threat_lethal（關鍵建築 HP 提高）",
+      "$note": "代價是直接削弱威脅，可能讓那個策略消失。",
+      "detect": 190,
+      "tech": 60,
+      "build": 75,
+      "travel": 20,
+      "threatLethal": 420
+    }
+  ]
+}
